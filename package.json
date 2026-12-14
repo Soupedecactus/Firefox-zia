@@ -1,0 +1,17 @@
+{
+  "name": "firefox-zia-devtools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development-only checks for Firefox-Zia (syntax checks for the Firefox customization files). Not shipped in releases.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check:js": "node tests/static/check-syntax.mjs",
+    "check:css": "node tests/static/check-css.mjs",
+    "check": "npm run check:js && npm run check:css"
+  },
+  "devDependencies": {
+    "postcss": "8.5.35"
+  }
+}

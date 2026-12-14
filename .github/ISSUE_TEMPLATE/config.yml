@@ -1,0 +1,6 @@
+# Issues must use one of the forms. Security problems must NOT be reported in public issues.
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / Vulnérabilité de sécurité
+    url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Do not open an issue. Read SECURITY.md in this repository and report privately (Security tab > Report a vulnerability). / Ne créez pas de ticket. Lisez SECURITY.md et signalez en privé (onglet Security > Report a vulnerability).

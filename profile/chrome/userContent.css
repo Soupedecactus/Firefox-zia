@@ -1,0 +1,9 @@
+/* Uniquement les pages d'accueil internes. Les styles des sites sont
+   geres par Transparent Zen et peuvent etre desactives par domaine. */
+@-moz-document url("about:blank"), url("about:newtab"), url("about:home") {
+  :root, html, body, #root, .outer-wrapper {
+    background: transparent !important;
+    --newtab-background-color: transparent !important;
+    --background-color-canvas: transparent !important;
+  }
+}

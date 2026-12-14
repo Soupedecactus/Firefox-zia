@@ -1,0 +1,198 @@
+# Continuous integration for Firefox-Zia.
+#
+# Works on a private repository on the GitHub Free plan: it uses no GitHub Advanced
+# Security feature (no CodeQL, no GitHub secret scanning, no dependency review).
+# Secret scanning is done with the gitleaks binary, privacy checks with
+# tests/static/Test-PrivacyScan.ps1.
+#
+# Every third-party action is pinned to a full commit SHA (the tag is in the comment);
+# Dependabot keeps them current (.github/dependabot.yml).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  # Reused by release.yml so that a release runs exactly the same checks.
+  workflow_call:
+
+# Read-only by default for every job; no job below needs more.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Pinned tool versions. The SHA-256 values come from each project's official
+  # release checksums file and are verified before anything is executed.
+  GITLEAKS_VERSION: '8.30.1'
+  GITLEAKS_SHA256_LINUX_X64: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+  ACTIONLINT_VERSION: '1.7.12'
+  ACTIONLINT_SHA256_LINUX_AMD64: '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+  PSSCRIPTANALYZER_VERSION: '1.25.0'
+  PESTER_VERSION: '5.7.1'
+
+jobs:
+  powershell:
+    name: PowerShell lint and unit tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install PSScriptAnalyzer and Pester
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -RequiredVersion $env:PSSCRIPTANALYZER_VERSION -Scope CurrentUser -Force
+          Install-Module Pester -RequiredVersion $env:PESTER_VERSION -Scope CurrentUser -Force -SkipPublisherCheck
+
+      # Fails on any Error or Warning (see PSScriptAnalyzerSettings.psd1 for the excluded rules).
+      - name: PSScriptAnalyzer
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module PSScriptAnalyzer -RequiredVersion $env:PSSCRIPTANALYZER_VERSION
+          $root = (Get-Location).Path + '\'
+          $findings = @()
+          foreach ($p in 'scripts', 'tests') {
+            $findings += @(Invoke-ScriptAnalyzer -Path $p -Recurse -Settings ./PSScriptAnalyzerSettings.psd1)
+          }
+          foreach ($f in $findings) {
+            $rel = $f.ScriptPath.Replace($root, '').Replace('\', '/')
+            Write-Host "::error file=$rel,line=$($f.Line)::[$($f.RuleName)] $($f.Message)"
+          }
+          Write-Host "PSScriptAnalyzer findings: $($findings.Count)"
+          if ($findings.Count -gt 0) { exit 1 }
+
+      - name: Pester unit tests
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module Pester -RequiredVersion $env:PESTER_VERSION
+          $c = New-PesterConfiguration
+          $c.Run.Path = 'tests/static'
+          $c.Run.Exit = $true
+          $c.Output.Verbosity = 'Detailed'
+          $c.TestResult.Enabled = $true
+          $c.TestResult.OutputPath = "$env:RUNNER_TEMP\pester-results.xml"
+          Invoke-Pester -Configuration $c
+
+  syntax:
+    name: JavaScript and CSS syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      # package-lock.json is committed; npm ci fails if it does not match package.json.
+      - name: Install dev dependencies (npm ci)
+        run: npm ci
+
+      # node --check on the AutoConfig preference file, firefox-zia.cfg (first line stripped,
+      # as Firefox skips it) and the ES module, plus user.js and customKeys.json.
+      - name: JavaScript syntax (node --check)
+        run: npm run check:js
+
+      # PostCSS parses userChrome.css / userContent.css; any parse error fails the job.
+      - name: CSS parse
+        run: npm run check:css
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The official gitleaks-action is not used: the plain binary needs no licence and no
+      # token for any account type, and its checksum is pinned here.
+      - name: Download gitleaks and verify its SHA-256
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256_LINUX_X64}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          "$RUNNER_TEMP/gitleaks/gitleaks" version
+
+      - name: Scan the full Git history
+        run: |
+          "$RUNNER_TEMP/gitleaks/gitleaks" git . \
+            --config .gitleaks.toml --log-opts="--all" \
+            --redact --no-banner --verbose --exit-code 1
+
+  privacy:
+    name: Privacy scan
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Privacy scan and file allow-list
+        shell: powershell
+        run: ./tests/static/Test-PrivacyScan.ps1
+
+  integration:
+    name: Installer integration test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GitHub's Windows runner images ship Firefox. The script skips with a notice when it is
+      # missing or older than the minimum supported major version (161).
+      - name: install, verify, re-install, backup, restore, uninstall
+        shell: powershell
+        run: ./tests/integration/Invoke-IntegrationTest.ps1 -InstallRoot "$env:RUNNER_TEMP\fz"
+
+  workflows:
+    name: Workflow lint (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download actionlint and verify its SHA-256
+        run: |
+          set -euo pipefail
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256_LINUX_AMD64}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/actionlint"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/actionlint" actionlint
+
+      - name: Lint workflows
+        run: '"$RUNNER_TEMP/actionlint/actionlint" -color'

@@ -1,0 +1,5 @@
+# Exact e-mail addresses that may appear in the repository besides noreply@*,
+# git@github.com and *@example.com/.org/.net (see Test-PrivacyScan.ps1).
+# Only PUBLIC contact addresses of organisations belong here (never a person's).
+# One address per line, case-insensitive.
+trademark-permissions@mozilla.com

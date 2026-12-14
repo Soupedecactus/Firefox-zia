@@ -1,0 +1,67 @@
+# Explicit allow-list of every path that may exist in the repository.
+# Checked by tests/static/Test-PrivacyScan.ps1 (CI and release). A file that is
+# not matched here fails the check, so new file types have to be added on purpose.
+#
+# Syntax: one glob per line, forward slashes, '#' starts a comment.
+#   *   matches anything except '/'
+#   **  matches anything including '/'
+#   ?   matches one character except '/'
+# Paths are relative to the repository root and case-sensitive.
+
+# --- Repository metadata ---
+.gitignore
+.gitattributes
+.gitleaks.toml
+.npmrc
+PSScriptAnalyzerSettings.psd1
+package.json
+package-lock.json
+.github/**/*.yml
+.github/**/*.yaml
+.github/**/*.md
+
+# --- Documentation ---
+README.md
+README.*.md
+CHANGELOG.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+PRIVACY.md
+THIRD_PARTY_NOTICES.md
+LICENSE
+LICENSE.md
+LICENSE.txt
+docs/**/*.md
+docs/**/*.png
+docs/**/*.svg
+screenshots/**/*.png
+assets/*.svg
+assets/*.png
+
+# --- Windows launchers and scripts (Windows PowerShell 5.1) ---
+Install.cmd
+Update.cmd
+Launch.cmd
+Backup.cmd
+Restore.cmd
+Uninstall.cmd
+scripts/*.ps1
+scripts/*.psm1
+
+# --- Firefox customization (what the installer deploys) ---
+firefox/firefox-zia.cfg
+firefox/defaults/pref/*.js
+firefox/zia-media/*.mjs
+profile/user.js
+profile/customKeys.json
+profile/chrome/*.css
+config/user-overrides.example.js
+
+# --- Tests (never shipped in releases) ---
+tests/static/*.ps1
+tests/static/*.mjs
+tests/static/*.txt
+tests/integration/*.ps1
+tests/functional/**
+tests/tools/*.ps1

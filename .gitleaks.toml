@@ -1,0 +1,13 @@
+# gitleaks configuration for Firefox-Zia.
+# Extends the built-in ruleset (all default rules stay active); the only allowance
+# is for locally installed dev dependencies, which are never committed.
+title = "Firefox-Zia gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Locally installed npm packages (git-ignored, not part of the repository)"
+paths = [
+  '''(^|/)node_modules/''',
+]

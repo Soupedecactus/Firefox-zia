@@ -1,0 +1,41 @@
+name: Feature request / Proposer une fonctionnalité
+description: Suggest an idea or an improvement. / Proposer une idée ou une amélioration.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **EN** Please keep personal data out of the request (names, e-mail addresses, private screenshots, user-profile paths).
+
+        **FR** Merci de ne mettre aucune donnée personnelle dans la demande (noms, adresses e-mail, captures privées, chemins de profil).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need / Problème ou besoin
+      description: What are you trying to do that is hard today? / Que voulez-vous faire qui est difficile aujourd'hui ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / Solution proposée
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / Alternatives envisagées
+  - type: input
+    id: firefox
+    attributes:
+      label: Firefox version (if relevant) / Version de Firefox (si pertinent)
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues first. / J'ai d'abord cherché dans les tickets existants.
+          required: true
+        - label: This request contains no personal data. / Cette demande ne contient aucune donnée personnelle.
+          required: true

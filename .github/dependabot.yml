@@ -1,0 +1,35 @@
+# Dependabot version updates (available on every plan, including private repos on GitHub Free).
+# Security alerts/updates are switched on in Settings > Code security (see docs/GITHUB-SETUP.md).
+version: 2
+updates:
+  # Keeps the SHA-pinned actions in .github/workflows current. Dependabot rewrites the
+  # full commit SHA and the "# vX.Y.Z" comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Dev-only tooling (PostCSS for the CSS syntax check). Nothing here ships in a release.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps-dev"
+    groups:
+      npm-dev:
+        dependency-type: development

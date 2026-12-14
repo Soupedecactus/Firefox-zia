@@ -1,0 +1,54 @@
+# Firefox-Zia: nothing personal ever goes into this repository.
+
+# --- Personal configuration ---
+config/user-overrides.js
+
+# --- Build output and local backups ---
+dist/
+backups/
+*.zip
+*.log
+
+# --- Firefox profile data (must never be committed) ---
+*.sqlite
+*.sqlite-*
+*.db
+*.jsonlz4
+*.xpi
+logins*.json
+key4.db
+key3.db
+cert9.db
+cookies*
+sessionstore*
+prefs.js
+extensions.json
+handlers.json
+formhistory*
+# (profile/user.js, profile/customKeys.json and profile/chrome/*.css are tracked on purpose)
+
+# --- Secrets and keys ---
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+
+# --- Tooling output ---
+node_modules/
+__pycache__/
+*.pyc
+TestResults/
+tests/functional/out/
+testResults.xml
+*.trx
+coverage/
+
+# --- Editor / OS noise ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+.vscode/
+.idea/
+.claude/settings.local.json

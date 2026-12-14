@@ -1,0 +1,35 @@
+# Files that go into the release zip (scripts/build-release.ps1). This is a strict
+# subset of tests/static/allowed-files.txt: the product, its documentation and
+# nothing that only exists for development (tests, CI, npm tooling, screenshots).
+# Same glob syntax as allowed-files.txt.
+
+README.md
+README.*.md
+CHANGELOG.md
+CONTRIBUTING.md
+SECURITY.md
+PRIVACY.md
+THIRD_PARTY_NOTICES.md
+LICENSE
+LICENSE.md
+LICENSE.txt
+docs/**/*.md
+assets/*.svg
+
+Install.cmd
+Update.cmd
+Launch.cmd
+Backup.cmd
+Restore.cmd
+Uninstall.cmd
+scripts/*.ps1
+scripts/*.psm1
+!scripts/build-release.ps1
+
+firefox/firefox-zia.cfg
+firefox/defaults/pref/*.js
+firefox/zia-media/*.mjs
+profile/user.js
+profile/customKeys.json
+profile/chrome/*.css
+config/user-overrides.example.js

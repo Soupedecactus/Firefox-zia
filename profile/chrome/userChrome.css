@@ -1,0 +1,955 @@
+/* Local Firefox theme inspired by z1n-k/zia. Original adaptation, no Sine dependency.
+   10 November 2026. Native tabs, native groups, Windows backdrop. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root {
+    --fx-accent: #9caeff;
+    --fx-glass: light-dark(rgb(255 255 255 / 32%),rgb(255 255 255 / 8%));
+    --fx-edge: light-dark(rgb(0 0 0 / 12%),rgb(255 255 255 / 13%));
+    --toolbox-background-color: transparent !important;
+    --toolbox-background-color-inactive: transparent !important;
+    --toolbox-background-image: none !important;
+    --toolbox-background-gradient: none !important;
+    --toolbar-background-color: transparent !important;
+    --toolbar-bgcolor: transparent !important;
+    --sidebar-background-color: transparent !important;
+    --sidebar-bgcolor: transparent !important;
+    --tabpanel-background-color: transparent !important;
+    --tabpanel-background: transparent !important;
+  }
+  :root, body, #navigator-toolbox, #nav-bar, #PersonalToolbar,
+  #browser, #appcontent, #tabbrowser-tabbox, #tabbrowser-tabpanels,
+  .browserContainer, .browserStack, browser[type="content"],
+  #sidebar-main, #sidebar-box, #sidebar, #sidebar-launcher-container,
+  #vertical-tabs, #TabsToolbar {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+  /* Card around the page; never clip fullscreen video. */
+  :root:not([inDOMFullscreen]) #tabbrowser-tabbox {
+    margin: 0 8px 8px 0 !important;
+    border: 1px solid var(--fx-edge) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 5px 22px rgb(0 0 0 / 14%), inset 0 1px 0 rgb(255 255 255 / 8%) !important;
+    overflow: clip;
+  }
+  /* Small breathing room above the page while the toolbar floats. */
+  :root:not([customizing]):not([inFullscreen]):not([inDOMFullscreen]) #tabbrowser-tabbox {
+    margin-top: 6px !important;
+  }
+  :root:not([inDOMFullscreen]) .browserStack > browser { border-radius: 15px !important; }
+  #vertical-tabs { padding-inline: 5px !important; }
+  #tabbrowser-tabs[orient="vertical"] { --tab-min-height: 36px; }
+  #tabbrowser-tabs[orient="vertical"] .tab-background {
+    border-radius: 10px !important;
+    transition: background-color 130ms ease, box-shadow 130ms ease !important;
+  }
+  #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover .tab-background {
+    background-color: var(--fx-glass) !important;
+  }
+  #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected],[visuallyselected]) .tab-background {
+    background-color: color-mix(in srgb,var(--fx-tab-accent,var(--fx-accent)) 19%,transparent) !important;
+    background-image: linear-gradient(145deg,rgb(255 255 255 / 20%),transparent 60%,rgb(255 255 255 / 5%)) !important;
+    border: 1px solid color-mix(in srgb,var(--fx-tab-accent,var(--fx-accent)) 75%,white) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%),0 2px 14px color-mix(in srgb,var(--fx-tab-accent,var(--fx-accent)) 16%,transparent) !important;
+  }
+  .tabbrowser-tab[pending]:not([selected]) .tab-icon-image { opacity: .65; }
+  #pinned-tabs-container[orient="vertical"] {
+    --tab-pinned-min-width: 56px !important;
+    --tab-height-with-margin-padding: 56px !important;
+    --tab-min-height: 48px !important;
+    --icon-size: 28px !important;
+    padding-block: 8px !important;
+  }
+  #pinned-tabs-container[orient="vertical"] .tab-icon-stack,
+  #pinned-tabs-container[orient="vertical"] .tab-icon-image { width: 28px !important; height: 28px !important; }
+  #pinned-tabs-container[orient="vertical"] .tab-icon-stack { position: relative !important; }
+  #pinned-tabs-container[orient="vertical"] .tab-content { padding-inline: 8px !important; justify-content: center !important; }
+  #pinned-tabs-container[orient="vertical"] .tab-background {
+    border: 1px solid var(--fx-edge) !important;
+    border-radius: 13px !important;
+    background-image: linear-gradient(155deg,rgb(255 255 255 / 12%),rgb(255 255 255 / 3%)) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%) !important;
+  }
+  #local-zia-clean {
+    display: flex !important;
+    flex: 0 0 30px !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    min-height: 30px !important;
+    margin: 1px 7px 5px !important;
+    padding: 0 4px !important;
+    font-size: 11px !important;
+    opacity: .75;
+    cursor: pointer;
+  }
+  #local-zia-clean::before { content:""; flex:1; height:1px; margin-inline-end:9px; background:var(--fx-edge); }
+  #local-zia-clean > .toolbarbutton-text { display: block !important; }
+  #local-zia-clean:hover { opacity: 1; }
+  #local-zia-clean[disabled] { opacity: .35; }
+  :root[local-zia-ready] #close-other-tabs-single_codefisher_org-browser-action { display:none !important; }
+  :root:not([local-zia-ready]) #vertical-tabs { flex-direction:column !important; }
+  :root:not([local-zia-ready]) #close-other-tabs-single_codefisher_org-browser-action {
+    flex:0 0 30px !important; min-height:30px !important; max-height:30px !important;
+    margin:2px 8px !important; border-bottom:1px solid var(--fx-edge);
+  }
+  :root:not([local-zia-ready]) #close-other-tabs-single_codefisher_org-browser-action .unified-extensions-item-action-button::after {
+    content:"↓ Nettoyer"; font-size:11px; padding-inline:6px; pointer-events:none;
+  }
+  :root:not([local-zia-ready]) #close-other-tabs-single_codefisher_org-browser-action .unified-extensions-item-contents,
+  :root:not([local-zia-ready]) #close-other-tabs-single_codefisher_org-browser-action .unified-extensions-item-menu-button { display:none !important; }
+  @supports (anchor-name: --essentials) {
+    :root:not([local-zia-ready]) #pinned-tabs-container[orient="vertical"] { anchor-name:--essentials; margin-bottom:34px !important; }
+    :root:not([local-zia-ready]) #close-other-tabs-single_codefisher_org-browser-action {
+      position:fixed !important; position-anchor:--essentials;
+      top:anchor(bottom); left:anchor(left); width:anchor-size(width) !important;
+      margin:2px 0 !important; z-index:5;
+    }
+  }
+  /* Integrated page + toolbar card. No floating capsule or reveal transform.
+     Inspired by Zia's page-card geometry, adapted to Firefox's native DOM. */
+  :root {
+    --fx-site-bg: light-dark(#fafafa,#202020);
+    --fx-site-fg: light-dark(#252525,#eeeeee);
+    --fx-site-popup: light-dark(#fafafa,#202020);
+    --fx-site-scheme: light dark;
+  }
+  :root[local-zia-card]:not([customizing]):not([inDOMFullscreen]):not([inFullscreen]) {
+    #tabbrowser-tabbox {
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+    }
+    #navigator-toolbox {
+      position: relative !important;
+      flex: 0 0 auto !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      transform: none !important;
+      overflow: visible !important;
+      background: transparent !important;
+      border-radius: 15px 15px 0 0 !important;
+    }
+    #tabbrowser-tabpanels { flex: 1 !important; min-height: 0 !important; border-radius: 0 0 15px 15px !important; overflow: clip !important; }
+    .browserStack > browser { border-radius: 0 0 15px 15px !important; }
+    #nav-bar {
+      position: relative !important;
+      width: auto !important;
+      max-width: none !important;
+      flex: 0 0 34px !important;
+      min-height: 34px !important;
+      height: 34px !important;
+      margin: 0 !important;
+      padding: 0 0 0 5px !important;
+      border: none !important;
+      border-bottom: 1px solid color-mix(in srgb,var(--fx-site-fg) 9%,transparent) !important;
+      border-radius: 15px 15px 0 0 !important;
+      background: var(--fx-site-bg) !important;
+      color: var(--fx-site-fg) !important;
+      color-scheme: var(--fx-site-scheme) !important;
+      box-shadow: none !important;
+      --toolbar-color: var(--fx-site-fg);
+      --toolbarbutton-icon-fill: var(--fx-site-fg);
+      --toolbarbutton-hover-background: color-mix(in srgb,var(--fx-site-fg) 9%,transparent);
+      --toolbarbutton-active-background: color-mix(in srgb,var(--fx-site-fg) 15%,transparent);
+      --toolbarbutton-inner-padding: 5px;
+      --urlbar-container-height: 32px;
+      --urlbar-height: 28px;
+      --urlbar-container-padding: 2px;
+      -moz-window-dragging: drag;
+    }
+    #nav-bar-customization-target { min-width: 0 !important; align-items: center !important; }
+    #nav-bar-customization-target > :not(#urlbar-container):not(#back-button):not(#forward-button):not(#stop-reload-button):not(#unified-extensions-button):not(#downloads-button),
+    #nav-bar > :is(.titlebar-spacer,#nav-bar-overflow-button),
+    #TabsToolbar, #PersonalToolbar { display: none !important; }
+    #nav-bar toolbarbutton, #urlbar-container { -moz-window-dragging: no-drag; }
+    #nav-bar :is(#back-button,#forward-button,#stop-reload-button) { opacity: .65; }
+    #nav-bar :is(#back-button,#forward-button,#stop-reload-button):hover { opacity: 1; }
+    #urlbar-container { min-width: 80px !important; flex: 1 !important; margin: 0 4px !important; padding-block: 0 !important; }
+    #urlbar {
+      color: var(--fx-site-fg) !important;
+      --urlbarView-highlight-background: color-mix(in srgb,var(--fx-site-fg) 12%,var(--fx-site-popup));
+      --urlbarView-highlight-color: var(--fx-site-fg);
+      --urlbarView-action-color: var(--fx-site-fg);
+    }
+    #urlbar-input { font-size: 12px !important; color: var(--fx-site-fg) !important; }
+    #urlbar:not([open]) #urlbar-background {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    #urlbar:not([open]):is(:hover,[focused]) #urlbar-background {
+      background: color-mix(in srgb,var(--fx-site-fg) 6%,transparent) !important;
+    }
+    #urlbar[open] #urlbar-background {
+      background: var(--fx-site-popup) !important;
+      border: 1px solid color-mix(in srgb,var(--fx-site-fg) 16%,transparent) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 20%) !important;
+    }
+    #urlbar .urlbarView { color: var(--fx-site-fg) !important; }
+    #taskbar-tabs-button, #translations-button, #star-button-box { display: none !important; }
+    #nav-bar > .titlebar-buttonbox-container {
+      display: flex !important;
+      position: static !important;
+      align-self: stretch !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border-radius: 0 14px 0 0 !important;
+      overflow: hidden !important;
+    }
+    #nav-bar .titlebar-buttonbox { display: flex !important; }
+    #nav-bar .titlebar-button { width: 36px !important; min-height: 34px !important; padding: 0 !important; color: var(--fx-site-fg) !important; }
+    #nav-bar .titlebar-close:hover { background-color: #c42b1c !important; color: white !important; }
+    #PanelUI-menu-button { color: var(--fx-site-fg) !important; }
+  }
+  :root[local-zia-card]:is([inDOMFullscreen],[inFullscreen]) #nav-bar { display: none !important; }
+  /* Native Extensions button, visually anchored to the sidebar footer. */
+  @supports (position-anchor: --fx-sidebar-footer) {
+    #sidebar-container { anchor-name: --fx-sidebar-footer; }
+    :root[local-zia-card]:not([customizing]):not([inFullscreen]):not([inDOMFullscreen]):has(#sidebar-container:not([hidden])) {
+      #nav-bar, #nav-bar-customization-target { overflow: visible !important; }
+      #nav-bar #unified-extensions-button {
+        position: fixed !important;
+        position-anchor: --fx-sidebar-footer;
+        top: calc(anchor(bottom) - 40px) !important;
+        left: calc(anchor(right) - 42px) !important;
+        right: auto !important;
+        bottom: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 32px !important;
+        min-width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        z-index: 20 !important;
+        color-scheme: light dark !important;
+        color: light-dark(#242424,#e5e5e5) !important;
+        --toolbarbutton-icon-fill: currentColor;
+        --toolbarbutton-hover-background: light-dark(rgb(0 0 0 / 8%),rgb(255 255 255 / 10%));
+        --toolbarbutton-inner-padding: 8px;
+        border-radius: 9px !important;
+      }
+      #nav-bar #unified-extensions-button > .toolbarbutton-icon {
+        width: 32px !important;
+        height: 32px !important;
+        padding: 8px !important;
+      }
+      &:has(sidebar-main:not([expanded])) #nav-bar #unified-extensions-button {
+        left: calc(anchor(center) - 16px) !important;
+        top: calc(anchor(bottom) - 168px) !important;
+      }
+    }
+  }
+  :root[local-zia-card]:not([customizing]) #downloads-button {
+    display: flex !important;
+    color: var(--fx-site-fg) !important;
+    --toolbarbutton-icon-fill: var(--fx-site-fg);
+    --toolbarbutton-inner-padding: 5px;
+    margin-inline: 2px !important;
+  }
+  /* Keep Firefox's arrow/progress animation and add a restrained halo. */
+  @media (prefers-reduced-motion: no-preference) {
+    #downloads-button[notification="start"] > .toolbarbutton-badge-stack {
+      animation: fx-download-start-halo 850ms ease-out !important;
+    }
+    #downloads-button[notification="finish"] > .toolbarbutton-badge-stack {
+      animation: fx-download-finish-halo 1400ms ease-out !important;
+    }
+  }
+  @keyframes fx-download-start-halo {
+    0%,100% { box-shadow: 0 0 0 0 transparent; }
+    35% { box-shadow: 0 0 0 5px rgb(96 165 250 / 22%); }
+  }
+  @keyframes fx-download-finish-halo {
+    0%,100% { box-shadow: 0 0 0 0 transparent; }
+    30% { box-shadow: 0 0 0 6px rgb(52 211 153 / 27%); }
+    65% { box-shadow: 0 0 0 2px rgb(52 211 153 / 12%); }
+  }
+  #tab-preview-panel, #tabbrowser-tab-tooltip { display:none !important; }
+  .tab-icon-overlay { width:16px !important; height:16px !important; padding:2px !important; }
+  #pinned-tabs-container[orient="vertical"] .tab-icon-overlay {
+    position:absolute !important; top:auto !important; bottom:-3px !important;
+    inset-inline-start:auto !important; inset-inline-end:-5px !important;
+    margin:0 !important; border-radius:6px !important;
+    background-color:light-dark(#ededf2,#25252e) !important;
+    box-shadow:0 1px 3px rgb(0 0 0 / 25%) !important;
+  }
+  .tab-audio-button { --icon-size:14px !important; width:22px !important; min-width:22px !important; padding:4px !important; translate:2px 0; }
+  @media (prefers-reduced-motion: reduce) { #navigator-toolbox,#nav-bar,.tab-background { transition:none !important; } }
+}
+
+
+/* ZIA: keep native columns; only the last tile may use spare cells. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  #pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned][style*="--zia-adaptive-pinned-span"] {
+    grid-column: auto / span var(--zia-adaptive-pinned-span) !important;
+    justify-self: stretch !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+/* ZIA: a cool, quiet glass face with a fine edge. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  @media (forced-colors: none) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned], #zia-essentials > .zia-tile) {
+      --zia-lens-accent: var(--tile-accent, var(--fx-tab-accent, var(--fx-accent,#9caeff)));
+      --zia-glass-face: light-dark(rgb(236 248 255 / 14%),rgb(198 221 248 / 6%));
+      --zia-glass-light: light-dark(rgb(255 255 255 / 30%),rgb(228 241 255 / 8%));
+      --zia-glass-line: light-dark(rgb(250 254 255 / 72%),rgb(223 239 255 / 23%));
+    }
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned], #zia-essentials > .zia-tile):is(:hover,:focus-visible) {
+      --zia-glass-face: light-dark(rgb(236 248 255 / 24%),rgb(198 221 248 / 11%));
+    }
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned] > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile) {
+      border: 1px solid var(--zia-glass-line) !important;
+      border-radius: 15px !important;
+      corner-shape: squircle;
+      background: linear-gradient(170deg, var(--zia-glass-light), transparent 76%) var(--zia-glass-face) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 1px 3px rgb(22 43 73 / 10%) !important;
+      backdrop-filter: blur(9px) saturate(115%);
+    }
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] .tab-icon-image, #zia-essentials > .zia-tile > img) {
+      opacity: 1 !important;
+    }
+  }
+
+  @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned] > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile) {
+      transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+    }
+  }
+
+  @media (forced-colors: none) and (prefers-reduced-transparency: reduce) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned] > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile) {
+      background-color: light-dark(#edf5fa,#354050) !important;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* ZIA: site-coloured edges with a dotted loading cue. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  @media (forced-colors: none) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:is([selected],[visuallyselected]) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile[aria-pressed="true"]) {
+      --zia-edge-color: color-mix(in oklab,var(--zia-lens-accent) 76%,light-dark(#a9bdcb,#707785));
+      --zia-ink-color: color-mix(in oklab,var(--zia-lens-accent) 22%,transparent);
+      border-color: var(--zia-edge-color) var(--zia-glass-line) color-mix(in oklab,var(--zia-edge-color) 76%,transparent) var(--zia-edge-color) !important;
+      background-image: linear-gradient(155deg,var(--zia-ink-color),transparent 91%),
+                        linear-gradient(170deg,var(--zia-glass-light),transparent 76%) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 13%),
+                  0 0 3px color-mix(in srgb,var(--zia-edge-color) 25%,transparent) !important;
+    }
+
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned][busy] > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile[data-loading])::after {
+      content: "" !important;
+      position: absolute !important;
+      inset: 50% auto auto 50% !important;
+      width: 13px !important;
+      height: 13px !important;
+      translate: -50% -50%;
+      pointer-events: none;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 10%, white 0 .85px, transparent 1.15px),
+        radial-gradient(circle at 86% 30%, rgb(255 255 255 / 75%) 0 .8px, transparent 1.1px),
+        radial-gradient(circle at 86% 71%, rgb(255 255 255 / 57%) 0 .8px, transparent 1.1px),
+        radial-gradient(circle at 50% 90%, rgb(255 255 255 / 44%) 0 .8px, transparent 1.1px),
+        radial-gradient(circle at 14% 71%, rgb(255 255 255 / 32%) 0 .8px, transparent 1.1px),
+        radial-gradient(circle at 14% 30%, rgb(255 255 255 / 23%) 0 .8px, transparent 1.1px) !important;
+      filter: drop-shadow(0 0 1px rgb(15 17 26 / 80%));
+      animation: zia-essential-dots 950ms steps(6,end) infinite !important;
+    }
+
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned][busy] :is(.tab-throbber,.tab-icon-image),
+                               #zia-essentials > .zia-tile[data-loading] > img) { opacity: 0 !important; }
+
+    @keyframes zia-essential-dots { to { rotate: 1turn; } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned][busy] > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile[data-loading])::after { animation: none !important; }
+  }
+
+  @media (forced-colors: none) and (prefers-reduced-transparency: reduce) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:is([selected],[visuallyselected]) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile[aria-pressed="true"]) {
+      background-color: color-mix(in srgb,var(--zia-lens-accent) 24%,light-dark(#edf2f7,#292e3a)) !important;
+    }
+  }
+}
+
+/* ZIA: discharged Essentials look like clear glass, not dimmed active cards. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned][pending]:not([busy]) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile:not([data-open],[data-loading])) {
+      background: linear-gradient(160deg, light-dark(rgb(255 255 255 / 22%),rgb(255 255 255 / 9%)),
+                                        light-dark(rgb(255 255 255 / 5%),rgb(255 255 255 / 2%))) transparent !important;
+      border-color: light-dark(rgb(255 255 255 / 53%),rgb(255 255 255 / 16%))
+                    light-dark(rgb(92 104 118 / 18%),rgb(255 255 255 / 12%))
+                    light-dark(rgb(92 104 118 / 20%),rgb(255 255 255 / 9%)) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%) !important;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (forced-colors: none) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned][pending]:not([busy]) .tab-icon-image,
+                               #zia-essentials > .zia-tile:not([data-open],[data-loading]) > img) {
+      opacity: .52 !important;
+    }
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned][pending]:not([busy]):is(:hover,:focus-visible) .tab-icon-image,
+                               #zia-essentials > .zia-tile:not([data-open],[data-loading]):is(:hover,:focus-visible) > img) {
+      opacity: .85 !important;
+    }
+  }
+
+  @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] .tab-icon-image,#zia-essentials > .zia-tile > img) {
+      transition: opacity 140ms ease !important;
+    }
+  }
+}
+
+/* ZIA: Zen's expanded proportions and a focused centre glow. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root[local-zia-ready] #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container[orient="vertical"] {
+    --tab-height-with-margin-padding: 44px !important;
+    --tab-min-height: 41px !important;
+  }
+  :root[local-zia-ready] #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container[orient="vertical"]
+    :is(.tab-icon-stack,.tab-icon-image) {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:not([pending],[selected],[visuallyselected]) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile[data-open][aria-pressed="false"]) {
+      background: linear-gradient(165deg, light-dark(rgb(255 255 255 / 27%),rgb(255 255 255 / 13%)),
+                                        light-dark(rgb(255 255 255 / 12%),rgb(255 255 255 / 7%))) transparent !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 0 1px rgb(22 28 35 / 11%) !important;
+      backdrop-filter: blur(7px) saturate(112%);
+    }
+
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:not([pending]):is([selected],[visuallyselected]) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile:is([data-open],[data-loading])[aria-pressed="true"]) {
+      --zia-centre-rim: color-mix(in srgb,var(--zia-lens-accent) 87%,transparent);
+      --zia-centre-fill: color-mix(in oklab,var(--zia-lens-accent) 31%,transparent);
+      border-color: var(--zia-glass-line) !important;
+      background-image:
+        linear-gradient(90deg, transparent 12%, var(--zia-centre-rim) 50%, transparent 88%),
+        linear-gradient(90deg, transparent 12%, var(--zia-centre-rim) 50%, transparent 88%),
+        radial-gradient(ellipse 42% 115% at 50% 50%, var(--zia-centre-fill), transparent 100%),
+        linear-gradient(170deg, var(--zia-glass-light), transparent 76%) !important;
+      background-position: center top, center bottom, center, center !important;
+      background-size: 100% 1px, 100% 1px, 100% 100%, 100% 100% !important;
+      background-repeat: no-repeat !important;
+      box-shadow: inset 0 0 0 1px rgb(22 24 31 / 26%), 0 0 0 1px rgb(22 24 31 / 17%) !important;
+    }
+  }
+}
+
+/* ZIA: compact navigation and a little breathing room for the bottom tile. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  #zia-compact-location { display: none; }
+  :root[local-zia-card]:not([customizing]):not([inDOMFullscreen]):not([inFullscreen]) {
+    #nav-bar {
+      flex-basis: 29px !important;
+      min-height: 29px !important;
+      height: 29px !important;
+      --urlbar-container-height: 28px;
+      --urlbar-height: 25px;
+      --urlbar-container-padding: 1px;
+      border-radius: 12px 12px 0 0 !important;
+    }
+    #nav-bar .titlebar-button { min-height: 29px !important; }
+    #nav-bar #PanelUI-menu-button { --toolbarbutton-inner-padding: 4px; }
+
+    @media (min-width: 580px) and (forced-colors: none) {
+      #nav-bar:not(:hover,:focus-within):has(#urlbar[pageproxystate="valid"]:not([focused],[open])) #zia-compact-location:not([hidden]) {
+        position: absolute;
+        inset: 0 21%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+        font: menu;
+        font-size: 12px;
+        white-space: pre;
+      }
+      #zia-compact-location > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+      /* RTL box + LTR-isolated text: the ellipsis falls at the start of the
+         host, so the registrable domain (end of the host) stays visible. */
+      #zia-compact-location .zia-location-domain { flex: 0 1 auto; max-inline-size: 48%; direction: rtl; }
+      #zia-compact-location .zia-location-detail { color: color-mix(in srgb,var(--fx-site-fg) 57%,transparent); }
+      #nav-bar:has(#zia-compact-location:not([hidden])):not(:hover,:focus-within) #urlbar[pageproxystate="valid"]:not([focused],[open]) #urlbar-input {
+        opacity: 0 !important;
+      }
+      #nav-bar:has(#zia-compact-location:not([hidden])):not(:hover,:focus-within) #urlbar[pageproxystate="valid"]:not([focused],[open])
+        :is(#page-action-buttons,#tracking-protection-icon-container):not(:focus-within) {
+        opacity: .42;
+      }
+    }
+  }
+
+  :root[local-zia-ready] #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container[orient="vertical"] {
+    --tab-pinned-min-width: 80px !important;
+    --tab-height-with-margin-padding: 49px !important;
+    --tab-min-height: 45px !important;
+  }
+  :root[local-zia-ready] #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container[orient="vertical"]::part(items-wrapper) {
+    padding-block-end: 4px !important;
+  }
+  :root[local-zia-ready] #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned] {
+    overflow-clip-margin: 2px;
+  }
+  :root[local-zia-ready] #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container[orient="vertical"]
+    :is(.tab-icon-stack,.tab-icon-image) {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+/* ZIA: a light-pipe rim, with the brightest colour on the active tile. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  @media (forced-colors: none) {
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:not([pending],[selected],[visuallyselected]) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile[data-open][aria-pressed="false"]) {
+      --zia-tube-rim: color-mix(in srgb,var(--zia-lens-accent) 15%,var(--zia-glass-line));
+      border-color: var(--zia-tube-rim) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 17%),
+                  inset 0 -1px 0 rgb(21 26 39 / 17%),
+                  0 0 0 1px rgb(22 28 35 / 13%) !important;
+    }
+
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:not([pending],[selected],[visuallyselected]):is(:hover,:focus-visible) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile[data-open][aria-pressed="false"]:is(:hover,:focus-visible)) {
+      --zia-tube-rim: color-mix(in srgb,var(--zia-lens-accent) 52%,var(--zia-glass-line));
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%),
+                  inset 0 -1px 0 rgb(21 26 39 / 15%),
+                  0 0 4px color-mix(in srgb,var(--zia-lens-accent) 24%,transparent) !important;
+    }
+
+    :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:not([pending]):is([selected],[visuallyselected]) > .tab-stack > .tab-background,
+                               #zia-essentials > .zia-tile:is([data-open],[data-loading])[aria-pressed="true"]) {
+      --zia-tube-core: color-mix(in srgb,var(--zia-lens-accent) 94%,white);
+      --zia-tube-reflection: color-mix(in srgb,var(--zia-lens-accent) 53%,white);
+      --zia-centre-rim: color-mix(in srgb,var(--zia-tube-reflection) 86%,transparent);
+      border-color: var(--zia-tube-core) !important;
+      box-shadow: inset 0 1px 0 color-mix(in srgb,var(--zia-tube-reflection) 72%,transparent),
+                  inset 0 -1px 0 color-mix(in srgb,var(--zia-lens-accent) 44%,transparent),
+                  inset 0 0 5px color-mix(in srgb,var(--zia-lens-accent) 25%,transparent),
+                  0 0 0 1px color-mix(in srgb,var(--zia-lens-accent) 39%,transparent),
+                  0 0 5px color-mix(in srgb,var(--zia-lens-accent) 28%,transparent) !important;
+    }
+  }
+}
+
+/* ZIA: Zen-style bottom media card, from glass capsule to expanded player. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  #zia-youtube-dock[hidden], #zia-youtube-dock [hidden] { display: none !important; }
+  :root:is([inFullscreen],[inDOMFullscreen],[customizing]) #zia-youtube-dock { display: none !important; }
+
+  #zia-youtube-dock {
+    --zia-ytd-accent: #bd90eb;
+    --zia-ytd-glow: var(--zia-ytd-accent);
+    --zia-ytd-ease: cubic-bezier(.22,.72,.24,1);
+    position: relative; isolation: isolate; overflow: clip;
+    display: flex; flex: none; flex-direction: column; min-inline-size: 0;
+    margin: 4px 2px 6px; padding: 6px 7px;
+    border: 1px solid rgb(222 235 255 / 21%); border-radius: 12px;
+    corner-shape: squircle; color: #f5f6fb; color-scheme: dark;
+    background-color: rgb(25 26 31 / 73%);
+    box-shadow: inset 0 1px rgb(255 255 255 / 8%);
+    backdrop-filter: blur(17px) saturate(115%);
+    font: menu; font-size: 11px; -moz-window-dragging: no-drag;
+    transform-origin: center bottom;
+    transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease, scale 250ms var(--zia-ytd-ease);
+  }
+  #zia-youtube-dock:not([hidden]) { animation: zia-ytd-arrive 260ms var(--zia-ytd-ease) both; }
+  @keyframes zia-ytd-arrive { from { opacity:0; transform:translateY(7px) scale(.98); } to { opacity:1; transform:none; } }
+  #zia-youtube-dock:is(:hover,:focus-within) {
+    background-color: rgb(12 12 16 / 93%); border-color: rgb(255 255 255 / 14%);
+    box-shadow: inset 0 1px rgb(255 255 255 / 8%), 0 5px 16px rgb(0 0 0 / 28%);
+    scale: 1.012 1;
+  }
+  #zia-youtube-dock::before, #zia-youtube-dock::after {
+    content: ""; position:absolute; pointer-events:none; z-index:-1;
+    inset: auto -6% -8px; height: 45px;
+    background: radial-gradient(ellipse at 50% 100%,
+      color-mix(in oklab,var(--zia-ytd-glow) 83%,white) 0%, var(--zia-ytd-glow) 13%,
+      color-mix(in srgb,var(--zia-ytd-glow) 47%,transparent) 39%, transparent 72%);
+    opacity:0; filter:blur(4px);
+    transform: translateY(8px) scaleX(.78);
+    transition: opacity 450ms ease, transform 550ms var(--zia-ytd-ease);
+  }
+  #zia-youtube-dock::after {
+    inset:auto 4% 0; height:1px; filter:none; transform:none;
+    background:linear-gradient(90deg,transparent 4%,var(--zia-ytd-glow) 50%,transparent 96%);
+  }
+  #zia-youtube-dock[data-playing]:not([data-muted])::before { opacity:.58; transform:none; }
+  #zia-youtube-dock[data-playing]:not([data-muted]):is(:hover,:focus-within)::before { opacity:.86; }
+  #zia-youtube-dock[data-playing]:not([data-muted])::after { opacity:.64; }
+  #zia-youtube-dock[data-playing][data-muted]::before { opacity:.13; transform:translateY(4px) scaleX(.86); }
+  #zia-youtube-dock .zia-ytd-heading, #zia-youtube-dock .zia-ytd-tools, #zia-youtube-dock .zia-ytd-timeline {
+    display:flex; align-items:center; gap:6px; min-inline-size:0;
+  }
+  #zia-youtube-dock .zia-ytd-badge {
+    position:relative; flex:none; inline-size:35px; block-size:35px;
+    display:grid; place-items:center; border-radius:9px;
+    background:rgb(8 8 12 / 45%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+    transition: filter 240ms ease, box-shadow 240ms ease;
+  }
+  #zia-youtube-dock[data-playing]:not([data-muted]) .zia-ytd-badge {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--zia-ytd-accent) 46%,transparent),
+      0 0 8px color-mix(in srgb,var(--zia-ytd-accent) 32%,transparent);
+  }
+  #zia-youtube-dock[data-muted] .zia-ytd-badge { filter:saturate(.49) brightness(.77); }
+  #zia-youtube-dock :is(.zia-ytd-cover,.zia-ytd-fallback) {
+    display:grid; place-items:center; inline-size:calc(100% - 6px); block-size:calc(100% - 6px);
+    border-radius:6px; object-fit:cover; background:rgb(255 255 255 / 10%);
+  }
+  #zia-youtube-dock .zia-ytd-fallback { color:var(--zia-ytd-accent); }
+  #zia-youtube-dock .zia-ytd-ring { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; transition:opacity 210ms ease; }
+  #zia-youtube-dock:not(:hover,:focus-within) .zia-ytd-ring[data-known] { opacity:1; }
+  #zia-youtube-dock .zia-ytd-ring rect { fill:none; stroke:rgb(255 255 255 / 18%); stroke-width:1.55; }
+  #zia-youtube-dock .zia-ytd-ring .zia-ytd-ring-time {
+    stroke:var(--zia-ytd-accent); stroke-linecap:round;
+    transition:stroke-dasharray 680ms linear, stroke 240ms ease;
+  }
+  #zia-youtube-dock .zia-ytd-labels { flex:1; min-inline-size:0; }
+  #zia-youtube-dock :is(.zia-ytd-title,.zia-ytd-artist) { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #zia-youtube-dock .zia-ytd-title { font-weight:650; }
+  #zia-youtube-dock .zia-ytd-title > span { display:inline-block; inline-size:max-content; }
+  #zia-youtube-dock .zia-ytd-title[data-overflow] { mask-image:linear-gradient(to right,#000 86%,transparent); }
+  #zia-youtube-dock:is(:hover,:focus-within) .zia-ytd-title[data-overflow] > span {
+    animation:zia-ytd-title var(--zia-ytd-title-speed,5s) ease-in-out .36s infinite alternate;
+  }
+  @keyframes zia-ytd-title { 0%,16% { transform:none; } 85%,100% { transform:translateX(calc(var(--zia-ytd-title-shift,0px) - 8px)); } }
+  #zia-youtube-dock .zia-ytd-artist { color:#c1c3ce; margin-top:2px; font-size:10px; }
+  #zia-youtube-dock .zia-ytd-clock {
+    color:#ded9e9; margin-inline-start:auto; font-size:9px; font-variant-numeric:tabular-nums;
+    flex:none; transition:opacity 170ms ease, max-inline-size 230ms var(--zia-ytd-ease), margin-inline-end 230ms var(--zia-ytd-ease);
+    max-inline-size:56px; overflow:hidden; white-space:nowrap;
+  }
+  #zia-youtube-dock:is(:hover,:focus-within) .zia-ytd-clock { opacity:0; max-inline-size:0; margin-inline-end:-6px; }
+  #zia-youtube-dock .zia-ytd-expanded {
+    display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden; transform:translateY(-3px);
+    transition:grid-template-rows 285ms var(--zia-ytd-ease), opacity 200ms ease, transform 235ms ease,
+      visibility 0s linear 285ms;
+  }
+  #zia-youtube-dock:is(:hover,:focus-within) .zia-ytd-expanded {
+    grid-template-rows:1fr; opacity:1; visibility:visible; transform:none;
+    transition-delay:0s,44ms,0s,0s;
+  }
+  #zia-youtube-dock .zia-ytd-expanded-inner { overflow:hidden; min-block-size:0; }
+  #zia-youtube-dock .zia-ytd-timeline {
+    margin-top:5px; color:#c9c7d2; font-size:9px; font-variant-numeric:tabular-nums;
+  }
+  #zia-youtube-dock input {
+    flex:1; min-inline-size:14px; block-size:16px; appearance:none;
+    margin:0; padding:0; background:transparent; cursor:pointer;
+  }
+  #zia-youtube-dock input::-moz-range-track { height:3px; border-radius:9px; background:rgb(255 255 255 / 24%); }
+  #zia-youtube-dock input::-moz-range-progress { height:3px; border-radius:9px; background:#ececf6; }
+  #zia-youtube-dock input::-moz-range-thumb { width:8px; height:8px; border:0; border-radius:50%; background:#fff; transition:transform 150ms ease; }
+  #zia-youtube-dock input:is(:hover,:focus-visible)::-moz-range-thumb { transform:scale(1.25); }
+  #zia-youtube-dock button {
+    display:grid; place-items:center; appearance:none; flex:none; position:relative;
+    inline-size:23px; block-size:23px; padding:0; border:0;
+    border-radius:7px; background:transparent; color:inherit; cursor:pointer;
+    transition:background-color 170ms ease, scale 130ms ease, color 240ms ease;
+  }
+  #zia-youtube-dock button:hover { background-color:rgb(255 255 255 / 14%); scale:1.055; }
+  #zia-youtube-dock button:active { scale:.91; }
+  #zia-youtube-dock button:focus-visible, #zia-youtube-dock input:focus-visible { outline:1px solid #c0cbff; outline-offset:0; }
+  #zia-youtube-dock button svg {
+    width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.5;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+  #zia-youtube-dock :is(.zia-ytd-play,.zia-ytd-mute) > svg, #zia-youtube-dock .zia-ytd-meter {
+    grid-area:1/1; transition:opacity 180ms ease, transform 220ms var(--zia-ytd-ease);
+  }
+  #zia-youtube-dock :is(.zia-ytd-play,.zia-ytd-mute) > svg { opacity:0; transform:scale(.7); }
+  #zia-youtube-dock .zia-ytd-meter { display:flex; align-items:center; gap:2px; block-size:13px; color:var(--zia-ytd-accent); }
+  #zia-youtube-dock .zia-ytd-meter > i { inline-size:1.7px; block-size:9px; background:currentColor; border-radius:3px; transform:scaleY(.5); }
+  #zia-youtube-dock .zia-ytd-meter > i:nth-child(2) { transform:scaleY(.93); }
+  #zia-youtube-dock .zia-ytd-meter > i:nth-child(3) { transform:scaleY(.7); }
+  #zia-youtube-dock .zia-ytd-meter > i:nth-child(4) { transform:scaleY(.45); }
+  #zia-youtube-dock[data-flowing]:not([data-muted]) .zia-ytd-meter > i { animation:zia-ytd-meter .69s ease-in-out infinite alternate; }
+  #zia-youtube-dock .zia-ytd-meter > i:nth-child(2) { animation-delay:-.39s !important; animation-duration:.57s !important; }
+  #zia-youtube-dock .zia-ytd-meter > i:nth-child(3) { animation-delay:-.22s !important; animation-duration:.82s !important; }
+  #zia-youtube-dock .zia-ytd-meter > i:nth-child(4) { animation-delay:-.49s !important; animation-duration:.54s !important; }
+  @keyframes zia-ytd-meter { from { transform:scaleY(.29); } to { transform:scaleY(1.15); } }
+  #zia-youtube-dock[data-muted] .zia-ytd-meter { color:#95909e; }
+  #zia-youtube-dock:is(:hover,:focus-within) .zia-ytd-play > svg { opacity:1; transform:scale(1); }
+  #zia-youtube-dock:is(:hover,:focus-within) .zia-ytd-play .zia-ytd-meter { opacity:0; transform:scale(.7); }
+  #zia-youtube-dock .zia-ytd-tools { justify-content:flex-end; gap:2px; margin-top:2px; }
+  #zia-youtube-dock .zia-ytd-tools .zia-ytd-mute { margin-inline-end:auto; color:var(--zia-ytd-accent); }
+  #zia-youtube-dock .zia-ytd-mute[aria-pressed="true"] { color:#b6adbf; background-color:rgb(255 255 255 / 9%); }
+  #zia-youtube-dock .zia-ytd-mute[aria-pressed="true"] > svg { opacity:1; transform:none; }
+  #zia-youtube-dock .zia-ytd-mute[aria-pressed="true"] .zia-ytd-meter { opacity:0; transform:scale(.62); }
+
+  @container vertical-tabs-container (max-width: 126px) {
+    #zia-youtube-dock { padding:4px; }
+    #zia-youtube-dock .zia-ytd-heading { flex-wrap:wrap; justify-content:center; gap:3px; }
+    #zia-youtube-dock :is(.zia-ytd-labels,.zia-ytd-clock,.zia-ytd-expanded) { display:none; }
+    #zia-youtube-dock .zia-ytd-badge { inline-size:26px; block-size:26px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #zia-youtube-dock, #zia-youtube-dock *, #zia-youtube-dock::before, #zia-youtube-dock::after {
+      animation:none !important; transition:none !important;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #zia-youtube-dock { background-color:#202127; backdrop-filter:none; }
+  }
+  @media (forced-colors: active) {
+    #zia-youtube-dock, #zia-youtube-dock:is(:hover,:focus-within) {
+      background:Canvas; color:CanvasText; border-color:CanvasText; box-shadow:none; backdrop-filter:none;
+    }
+    #zia-youtube-dock :is(.zia-ytd-artist,.zia-ytd-timeline,.zia-ytd-fallback,.zia-ytd-clock,.zia-ytd-meter) { color:CanvasText; }
+    #zia-youtube-dock .zia-ytd-ring .zia-ytd-ring-time { stroke:Highlight; }
+    #zia-youtube-dock::before, #zia-youtube-dock::after { display:none; }
+  }
+}
+
+
+/* ZIA: thin site-coloured document loading beam under the toolbar. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  #nav-bar > #zia-nav-load {
+    --zia-loading-accent:var(--fx-accent,#9caeff);
+    --zia-load-progress:0%;
+    pointer-events:none; position:absolute; z-index:4;
+    inset:auto 12px 1px; block-size:2px;
+    opacity:0; direction:ltr;
+  }
+  #nav-bar > #zia-nav-load:is([data-phase="loading"],[data-phase="done"]) { opacity:1; }
+  #nav-bar > #zia-nav-load[data-phase="done"] { animation:zia-nav-load-done 280ms ease-out both; }
+  #zia-nav-load .zia-nav-load-fill {
+    position:relative; block-size:100%; inline-size:var(--zia-load-progress);
+    border-radius:8px;
+    background:linear-gradient(90deg, color-mix(in srgb,var(--zia-loading-accent) 72%,transparent),var(--zia-loading-accent) 78%,color-mix(in srgb,var(--zia-loading-accent) 58%,white));
+    transition:inline-size 250ms cubic-bezier(.15,.55,.3,1);
+  }
+  #zia-nav-load:not([data-phase]) .zia-nav-load-fill { transition:none; }
+  #zia-nav-load[data-phase="done"] .zia-nav-load-fill { transition-duration:120ms; }
+  #zia-nav-load .zia-nav-load-fill::after {
+    content:""; position:absolute; inset:auto -7px -1px auto;
+    block-size:4px; inline-size:min(75px,100%); border-radius:50%;
+    background:linear-gradient(90deg,transparent,var(--zia-loading-accent));
+    box-shadow:8px 0 13px 1px var(--zia-loading-accent); filter:blur(3px);
+  }
+  @keyframes zia-nav-load-done { 0%,35% { opacity:1; } 100% { opacity:0; } }
+  @media (forced-colors:active) {
+    #zia-nav-load .zia-nav-load-fill { background:Highlight; forced-color-adjust:none; }
+    #zia-nav-load .zia-nav-load-fill::after { display:none; }
+    #zia-search-bubble [role="option"]:hover,
+    #zia-search-bubble #zia-search-suggestions:not(:has([role="option"]:hover)) [role="option"][aria-selected="true"] {
+      background:Highlight; color:HighlightText;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #zia-nav-load, #zia-nav-load .zia-nav-load-fill { animation:none !important; transition:none !important; }
+    #nav-bar > #zia-nav-load[data-phase="done"] { opacity:0; }
+  }
+}
+
+
+/* ZIA: a dedicated single-column layout for the collapsed rail only. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root[local-zia-ready]:not([customizing],[inFullscreen],[inDOMFullscreen]):has(#vertical-tabs[visible] > #tabbrowser-tabs[orient="vertical"]:not([expanded])) {
+    --zia-compact-button:34px;
+    --zia-compact-icon:19px;
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container[orient="vertical"] {
+      --tab-pinned-min-width:38px !important;
+      --tab-height-with-margin-padding:42px !important;
+      --tab-min-height:36px !important;
+      --icon-size:var(--zia-compact-icon) !important;
+      min-inline-size:0 !important;
+      padding-block:6px 4px !important;
+      max-block-size:min(59%,340px) !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container::part(items-wrapper) {
+      grid-template-columns:minmax(0,1fr) !important;
+      padding:1px 1px 4px !important;
+      box-sizing:border-box;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container::part(scrollbox) {
+      scrollbar-width:none;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container > .tabbrowser-tab[pinned] {
+      box-sizing:border-box;
+      inline-size:100% !important;
+      min-inline-size:0 !important;
+      max-inline-size:100% !important;
+      margin-inline:0 !important;
+      scroll-margin-block:3px;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container > .tabbrowser-tab[pinned] > .tab-stack {
+      inline-size:100% !important;
+      min-inline-size:0 !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container > .tabbrowser-tab[pinned] .tab-background {
+      box-sizing:border-box;
+      inline-size:calc(100% - 6px) !important;
+      min-inline-size:0 !important; max-inline-size:none !important;
+      margin-inline:auto !important; justify-self:center !important;
+      border-radius:11px !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container > .tabbrowser-tab[pinned] .tab-content {
+      box-sizing:border-box;
+      inline-size:100% !important; min-inline-size:0 !important;
+      margin-inline:0 !important; padding-inline:0 !important;
+      justify-content:center !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #pinned-tabs-container :is(.tab-icon-stack,.tab-icon-image) {
+      width:var(--zia-compact-icon) !important;
+      height:var(--zia-compact-icon) !important;
+    }
+    #vertical-tabs > #zia-essentials:not([hidden]):not(:empty) {
+      margin:4px 3px 6px !important;
+      grid-template-columns:minmax(0,1fr) !important;
+      grid-auto-rows:34px !important;
+      gap:4px !important;
+      max-block-size:44%; overflow:auto; scrollbar-width:none;
+    }
+    #vertical-tabs > #zia-essentials > .zia-tile { border-radius:11px !important; }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) :is(#vertical-tabs-newtab-button,#tabs-newtab-button,#local-zia-clean) {
+      box-sizing:border-box !important;
+      inline-size:min(100%,var(--zia-compact-button)) !important;
+      min-inline-size:0 !important;
+      block-size:var(--zia-compact-button) !important;
+      min-block-size:var(--zia-compact-button) !important;
+      margin-inline:auto !important;
+      align-self:center !important;
+      justify-content:center !important;
+      padding:0 !important;
+      border-radius:9px !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #local-zia-clean {
+      flex:0 0 var(--zia-compact-button) !important;
+      margin-block:1px 4px !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #local-zia-clean > :is(.toolbarbutton-text,.toolbarbutton-icon) {
+      display:none !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #local-zia-clean::before {
+      flex:0 0 16px; height:16px; margin:0;
+      background:currentColor;
+      mask:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h8m-7 0 .45 7a1 1 0 0 0 1 .9h3.1a1 1 0 0 0 1-.9L11 5M6.5 3.2h3M7 7.5v3m2-3v3'/%3E%3C/svg%3E");
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #local-zia-clean:not([disabled]):hover {
+      background-color:var(--fx-glass) !important;
+    }
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) #vertical-pinned-tabs-splitter {
+      inline-size:min(56%,28px) !important;
+      margin-inline:auto !important;
+    }
+
+    @supports (position-anchor: --zia-compact-rail) {
+      #vertical-tabs[visible] {
+        anchor-name:--zia-compact-rail;
+        padding-block-end:70px !important;
+      }
+      #nav-bar :is(#sidebar-button,#unified-extensions-button):not([hidden],[overflowedItem="true"]) {
+        position-anchor:--zia-compact-rail !important;
+        left:calc(anchor(center) - 16px) !important;
+        inline-size:32px !important;
+        block-size:32px !important;
+        min-block-size:32px !important;
+        margin:0 !important; padding:0 !important;
+        align-items:center !important;
+        justify-content:center !important;
+      }
+      #nav-bar #sidebar-button:not([hidden],[overflowedItem="true"]) { top:calc(anchor(bottom) - 68px) !important; }
+      #nav-bar #unified-extensions-button:not([hidden],[overflowedItem="true"]) { top:calc(anchor(bottom) - 34px) !important; }
+    }
+  }
+}
+
+
+/* ZIA_SEARCH_FIELD_ANCHOR
+   Centre la ligne de saisie, pas la hauteur variable du dialogue. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  #zia-search-bubble {
+    --zia-search-header-mid: 34.5px; /* bord 1 + padding 7 + demi-ligne 26.5 */
+    --zia-search-top: max(10px, calc(50dvh - var(--zia-search-header-mid)));
+    --zia-search-room: calc(100dvh - var(--zia-search-top) - 12px);
+    inset: var(--zia-search-top) 0 auto !important;
+    margin: 0 auto !important;
+    max-height: var(--zia-search-room) !important;
+    overflow: hidden !important;
+  }
+  #zia-search-bubble .zia-search-form {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: calc(var(--zia-search-room) - 4px);
+  }
+  #zia-search-bubble :is(.zia-search-line, .zia-search-footer) { flex: 0 0 auto; }
+  #zia-search-bubble #zia-search-suggestions {
+    min-height: 0;
+    flex: 0 1 auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #zia-search-bubble[open] { animation-name: zia-search-anchor-in !important; }
+    #zia-search-bubble[open][data-closing] { animation-name: zia-search-anchor-out !important; }
+    @keyframes zia-search-anchor-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes zia-search-anchor-out { from { opacity: 1; } to { opacity: 0; } }
+  }
+  @media (forced-colors: active) {
+    #zia-search-bubble { --zia-search-header-mid: 35.5px; }
+  }
+}
+
+
+
+/* ZIA_SEARCH_SMOKED_GLASS — surface seule, géométrie inchangée. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  @media (forced-colors: none) {
+    #zia-search-bubble {
+      --zia-search-edge: rgb(234 231 242 / 22%);
+      background: linear-gradient(147deg,
+        rgb(34 28 31 / 79%), rgb(19 19 25 / 86%) 74%) !important;
+      backdrop-filter: blur(25px) saturate(128%) !important;
+      box-shadow: inset 0 1px 0 rgb(255 246 241 / 13%),
+        inset 0 -1px 0 rgb(141 151 190 / 10%),
+        0 14px 40px rgb(3 3 8 / 42%) !important;
+    }
+    #zia-search-bubble::backdrop { background: rgb(9 7 11 / 15%) !important; }
+    #zia-search-bubble [role="option"]:hover,
+    #zia-search-bubble #zia-search-suggestions:not(:has([role="option"]:hover)) [role="option"][aria-selected="true"] {
+      background-color: rgb(239 223 231 / 8%) !important;
+      box-shadow: inset 0 1px 0 rgb(255 248 252 / 7%);
+    }
+    #zia-search-bubble #zia-search-input::placeholder,
+    #zia-search-bubble .zia-search-result-detail { color: #d3cad1; }
+  }
+  @media (forced-colors: none) and (prefers-reduced-transparency: reduce) {
+    #zia-search-bubble {
+      background: #1d191f !important;
+      backdrop-filter: none !important;
+    }
+  }
+}
+
