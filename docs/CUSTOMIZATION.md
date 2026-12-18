@@ -25,6 +25,33 @@ user_pref("browser.newtabpage.enabled", true);
 user_pref("datareporting.healthreport.uploadEnabled", false);
 ```
 
+### Optional example: a lighter memory profile
+
+If memory is tight, you can add these lines to `config/user-overrides.js`. They are not part of the distributed `profile/user.js`, and the effect depends on your machine and browsing habits, so nothing is guaranteed.
+
+```javascript
+// Fewer prelaunched and content processes (per-site isolation is kept).
+user_pref("dom.ipc.processPrelaunch.fission.number", 1);
+user_pref("dom.ipc.processCount.webIsolated", 2);
+// No preloaded new tab, one warm tab at most.
+user_pref("browser.newtab.preload", false);
+user_pref("browser.tabs.remote.warmup.maxTabs", 1);
+// Fixed 512 MiB disk cache (value in KiB) instead of the automatic size.
+user_pref("browser.cache.disk.smart_size.enabled", false);
+user_pref("browser.cache.disk.capacity", 524288);
+// Unload background tabs when memory is low.
+user_pref("browser.tabs.unloadOnLowMemory", true);
+// Session save every 15 s, the normal Firefox interval.
+user_pref("browser.sessionstore.interval", 15000);
+```
+
+Trade-offs:
+
+- `dom.ipc.processCount.webIsolated` is a limit **per site**, not a global process limit. It does not turn off Fission or weaken site isolation.
+- The cache is fixed at 512 MiB: it saves disk space, but pages may be reloaded from the network more often once it is full.
+- `browser.sessionstore.interval` at 15 s is the usual save delay; the line only makes it explicit.
+- Fewer warm processes can make a new tab or a first visit to a site slightly slower.
+
 ## 2. Search suggestions in the Ctrl+T / Ctrl+K bubble
 
 For privacy, the search bubble only queries your default search engine for suggestions when **both** of Firefox's suggestion preferences are enabled:
@@ -89,7 +116,7 @@ No browser add-ons are bundled in Firefox-Zia. If you want transparent web pages
 
 Firefox-Zia sépare vos réglages personnels des fichiers du dépôt afin que `Update.cmd` ne les écrase jamais :
 
-1. **Préférences (`config/user-overrides.js`)** : copiez `config/user-overrides.example.js` vers `config/user-overrides.js` (ignoré par Git), ajoutez vos `user_pref(...)`, puis lancez `Update.cmd`.
+1. **Préférences (`config/user-overrides.js`)** : copiez `config/user-overrides.example.js` vers `config/user-overrides.js` (ignoré par Git), ajoutez vos `user_pref(...)`, puis lancez `Update.cmd`. Exemple facultatif « profil mémoire allégée » (non distribué dans `profile/user.js`, résultat variable selon la machine, sans promesse) : `dom.ipc.processPrelaunch.fission.number` à 1, `dom.ipc.processCount.webIsolated` à 2, `browser.newtab.preload` à `false`, `browser.tabs.remote.warmup.maxTabs` à 1, cache disque fixe de 512 Mio (`browser.cache.disk.smart_size.enabled` à `false`, `browser.cache.disk.capacity` à 524288, en Kio), `browser.tabs.unloadOnLowMemory` à `true` et `browser.sessionstore.interval` à 15000 (le délai normal de sauvegarde, 15 s). `webIsolated` est une limite **par site**, pas globale ; l'isolation des sites n'est pas réduite. Compromis : le cache plein peut provoquer plus de rechargements réseau, et moins de processus préchauffés peuvent ralentir légèrement un nouvel onglet.
 2. **Suggestions dans la bulle `Ctrl+T` / `Ctrl+K`** : par confidentialité, les suggestions du moteur de recherche ne sont envoyées que si `browser.search.suggest.enabled` **et** `browser.urlbar.suggest.searches` sont activées dans **Paramètres → Recherche** (ou dans `config/user-overrides.js`).
 3. **Raccourcis clavier (`customKeys.json`)** : installé uniquement s'il est absent de `%LOCALAPPDATA%\Firefox-Zia\profile\customKeys.json`. Par défaut, `Ctrl+N` duplique l'onglet actif.
 4. **Tuiles Essentiels dédiées (facultatif)** : par défaut, les Essentiels utilisent vos onglets épinglés. Un fichier local `%LOCALAPPDATA%\Firefox-Zia\profile\chrome\zia-essentiels.json` (jamais fourni dans le dépôt, ≤ 500 Ko, exactement 5 entrées aux identifiants `youtube`, `gmail`, `instagram`, `jellyfin`, `maison`, URL `http`/`https` d'origines distinctes sans identifiants) permet d'activer la grille de tuiles dédiée.

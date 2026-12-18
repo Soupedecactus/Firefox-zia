@@ -41,7 +41,7 @@
   #tabbrowser-tabs[orient="vertical"] { --tab-min-height: 36px; }
   #tabbrowser-tabs[orient="vertical"] .tab-background {
     border-radius: 10px !important;
-    transition: background-color 130ms ease, box-shadow 130ms ease !important;
+    transition: background-color 115ms ease !important;
   }
   #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover .tab-background {
     background-color: var(--fx-glass) !important;
@@ -316,7 +316,7 @@
       corner-shape: squircle;
       background: linear-gradient(170deg, var(--zia-glass-light), transparent 76%) var(--zia-glass-face) !important;
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 1px 3px rgb(22 43 73 / 10%) !important;
-      backdrop-filter: blur(9px) saturate(115%);
+      backdrop-filter: blur(6px) saturate(115%);
     }
     :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] .tab-icon-image, #zia-essentials > .zia-tile > img) {
       opacity: 1 !important;
@@ -326,7 +326,7 @@
   @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
     :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned] > .tab-stack > .tab-background,
                                #zia-essentials > .zia-tile) {
-      transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+      transition: background-color 130ms ease, border-color 130ms ease !important;
     }
   }
 
@@ -444,7 +444,7 @@
       background: linear-gradient(165deg, light-dark(rgb(255 255 255 / 27%),rgb(255 255 255 / 13%)),
                                         light-dark(rgb(255 255 255 / 12%),rgb(255 255 255 / 7%))) transparent !important;
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 0 1px rgb(22 28 35 / 11%) !important;
-      backdrop-filter: blur(7px) saturate(112%);
+      backdrop-filter: blur(4px) saturate(112%);
     }
 
     :root[local-zia-ready] :is(#pinned-tabs-container[orient="vertical"] > .tabbrowser-tab[pinned]:not([pending]):is([selected],[visuallyselected]) > .tab-stack > .tab-background,
@@ -580,7 +580,7 @@
     corner-shape: squircle; color: #f5f6fb; color-scheme: dark;
     background-color: rgb(25 26 31 / 73%);
     box-shadow: inset 0 1px rgb(255 255 255 / 8%);
-    backdrop-filter: blur(17px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
     font: menu; font-size: 11px; -moz-window-dragging: no-drag;
     transform-origin: center bottom;
     transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease, scale 250ms var(--zia-ytd-ease);
@@ -598,7 +598,7 @@
     background: radial-gradient(ellipse at 50% 100%,
       color-mix(in oklab,var(--zia-ytd-glow) 83%,white) 0%, var(--zia-ytd-glow) 13%,
       color-mix(in srgb,var(--zia-ytd-glow) 47%,transparent) 39%, transparent 72%);
-    opacity:0; filter:blur(4px);
+    opacity:0; filter:blur(2px);
     transform: translateY(8px) scaleX(.78);
     transition: opacity 450ms ease, transform 550ms var(--zia-ytd-ease);
   }
@@ -634,7 +634,7 @@
   #zia-youtube-dock .zia-ytd-ring rect { fill:none; stroke:rgb(255 255 255 / 18%); stroke-width:1.55; }
   #zia-youtube-dock .zia-ytd-ring .zia-ytd-ring-time {
     stroke:var(--zia-ytd-accent); stroke-linecap:round;
-    transition:stroke-dasharray 680ms linear, stroke 240ms ease;
+    transition:stroke-dasharray 160ms linear, stroke 240ms ease;
   }
   #zia-youtube-dock .zia-ytd-labels { flex:1; min-inline-size:0; }
   #zia-youtube-dock :is(.zia-ytd-title,.zia-ytd-artist) { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
@@ -695,7 +695,12 @@
   #zia-youtube-dock .zia-ytd-meter > i:nth-child(2) { transform:scaleY(.93); }
   #zia-youtube-dock .zia-ytd-meter > i:nth-child(3) { transform:scaleY(.7); }
   #zia-youtube-dock .zia-ytd-meter > i:nth-child(4) { transform:scaleY(.45); }
-  #zia-youtube-dock[data-flowing]:not([data-muted]) .zia-ytd-meter > i { animation:zia-ytd-meter .69s ease-in-out infinite alternate; }
+  /* One visible meter animates at a time: the play button's when collapsed,
+     the mute button's when the controls are expanded (hover/focus). */
+  #zia-youtube-dock[data-flowing]:not([data-muted]):not(:hover,:focus-within) .zia-ytd-play .zia-ytd-meter > i,
+  #zia-youtube-dock[data-flowing]:not([data-muted]):is(:hover,:focus-within) .zia-ytd-mute .zia-ytd-meter > i {
+    animation:zia-ytd-meter .69s ease-in-out infinite alternate;
+  }
   #zia-youtube-dock .zia-ytd-meter > i:nth-child(2) { animation-delay:-.39s !important; animation-duration:.57s !important; }
   #zia-youtube-dock .zia-ytd-meter > i:nth-child(3) { animation-delay:-.22s !important; animation-duration:.82s !important; }
   #zia-youtube-dock .zia-ytd-meter > i:nth-child(4) { animation-delay:-.49s !important; animation-duration:.54s !important; }
@@ -931,7 +936,7 @@
       --zia-search-edge: rgb(234 231 242 / 22%);
       background: linear-gradient(147deg,
         rgb(34 28 31 / 79%), rgb(19 19 25 / 86%) 74%) !important;
-      backdrop-filter: blur(25px) saturate(128%) !important;
+      backdrop-filter: blur(16px) saturate(128%) !important;
       box-shadow: inset 0 1px 0 rgb(255 246 241 / 13%),
         inset 0 -1px 0 rgb(141 151 190 / 10%),
         0 14px 40px rgb(3 3 8 / 42%) !important;

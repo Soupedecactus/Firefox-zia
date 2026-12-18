@@ -59,18 +59,18 @@ writes that preference only into the Firefox-Zia profile's `user.js`.
 
 | Function | Feature |
 | --- | --- |
-| `accent()` / `paint()` | Per-site accent colour (YouTube, Gmail, Instagram, Netflix, iCloud, Jellyfin, GitHub, Spotify, Discord, Twitch, otherwise colour sampled from the page) for tab edges and UI glow. |
+| `accent()` / `paint()` / `paintTab()` | Per-site accent colour (YouTube, Gmail, Instagram, Netflix, iCloud, Jellyfin, GitHub, Spotify, Discord, Twitch, otherwise colour sampled from the page) for tab edges and UI glow. `paintTab()` repaints a single targeted tab and only writes a CSS variable when its value changes. |
 | `button` `local-zia-clean` | "↓ Nettoyer" button: closes other tabs, keeps the active tab, pinned tabs and Essentials (native Undo Close Tab still works). |
 | `installTabHoverCard()` | Zen-style hover card on vertical tabs: title, host, live thumbnail, pin/unpin, split view, copy link. |
 | `installCompactLocation()` | Compact "domain / page title" label in the toolbar. |
-| `installYouTubeDock()` | Persistent mini-player when you leave a playing YouTube tab: play/pause, mute, −10 s/+10 s, seek bar, back to source tab, hide; coloured halo from the artwork, remaining-time progress ring. Uses Firefox's `MediaController` plus the content actor. |
+| `installYouTubeDock()` | Persistent mini-player when you leave a playing YouTube tab: play/pause, mute, −10 s/+10 s, seek bar, back to source tab, hide; coloured halo from the artwork, remaining-time progress ring. Uses Firefox's `MediaController` plus the content actor. At rest (hidden, or paused) it runs no timer and does no periodic read; while playing, the position is interpolated locally once a second between actor reads. The artwork cache holds at most 4 images. |
 | `installPageCard()` | Moves the navigation toolbox inside the page card (restored during toolbar customization). |
 | `installDownloadsButton()` | Keeps the native Downloads button in the toolbar. |
-| `installSitePalette()` | Samples a tiny snapshot of the top of the visible page to tint the toolbar (local only). |
+| `installSitePalette()` | Tints the toolbar from a snapshot of the top 30 CSS pixels of the visible page (local only). It is event-driven (tab switch, navigation, window focus) instead of capturing at a regular interval. |
 | `installNavigationLine()` | Site-coloured loading line under the toolbar. |
 | `command()` | Ctrl+W on a pinned tab (Essential) unloads it instead of closing it. |
 | `installSearchBubble()` | Ctrl+T (new tab) and Ctrl+K (current tab) open the central search bubble: open tabs with favicons and addresses, switch to an existing tab instead of duplicating, keyboard navigation, `@ytb` / `@wiki` and Firefox search-engine aliases, suggestions from the default search engine (respects Firefox's suggestion and private-browsing settings). |
-| `installAdaptivePinnedTiles()` | Lets the last Essential card span the free columns so the grid never looks clipped. |
+| `installAdaptivePinnedTiles()` | Lets the last Essential card span the free columns so the grid never looks clipped. The tiles are laid out in a single pass. |
 | `parkSession()` | At start-up, pinned tabs stay dormant and are never selected first; enables on-demand restore. |
 | `mount()` / `sites()` | Optional launcher tiles from `profile/chrome/zia-essentiels.json`. **Disabled when the file is absent (default)**; see `docs/CUSTOMIZATION.md`. |
 
